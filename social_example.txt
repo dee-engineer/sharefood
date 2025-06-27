@@ -1,0 +1,98 @@
+Here are **example frontend usage patterns** for your social login endpoints, using JavaScript (React-style) and `fetch`. These examples assume you’ve already obtained the provider token (Google ID token, Apple identity token, or Facebook access token) from the provider’s SDK or popup.
+
+---
+
+## 1. **Google Social Login**
+
+**Frontend flow:**
+- Use Google’s JS SDK or a package like `react-google-login` to get the ID token.
+- Send the token to your backend.
+
+```js
+// After Google login success:
+const googleIdToken = googleUser.getAuthResponse().id_token; // from Google SDK
+
+fetch('http://localhost:8000/api/v1/auth/social/google', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ token: googleIdToken })
+})
+  .then(res => res.json())
+  .then(data => {
+    // data.access_token is your app's JWT
+    localStorage.setItem('jwt', data.access_token);
+    // Now you are authenticated in your app!
+  });
+```
+
+---
+
+## 2. **Apple Social Login**
+
+**Frontend flow:**
+- Use Apple’s JS SDK or a package to get the `identity_token`.
+- Send the token to your backend.
+
+```js
+// After Apple login success:
+const appleIdentityToken = response.identityToken; // from Apple JS SDK
+
+fetch('http://localhost:8000/api/v1/auth/social/apple', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ token: appleIdentityToken })
+})
+  .then(res => res.json())
+  .then(data => {
+    localStorage.setItem('jwt', data.access_token);
+  });
+```
+
+---
+
+## 3. **Facebook Social Login**
+
+**Frontend flow:**
+- Use Facebook’s JS SDK or a package like `react-facebook-login` to get the access token.
+- Send the token to your backend.
+
+```js
+// After Facebook login success:
+const facebookAccessToken = response.accessToken; // from Facebook SDK
+
+fetch('http://localhost:8000/api/v1/auth/social/facebook', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ token: facebookAccessToken })
+})
+  .then(res => res.json())
+  .then(data => {
+    localStorage.setItem('jwt', data.access_token);
+  });
+```
+
+---
+
+## **How to Use the JWT**
+
+- For all protected API calls, include the JWT in the `Authorization` header:
+```js
+fetch('http://localhost:8000/api/v1/media/upload', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('jwt'),
+    // ...other headers
+  },
+  // ...body
+});
+```
+
+---
+
+**Note:**  
+- You must configure your OAuth providers (Google, Apple, Facebook) to allow your frontend’s domain and get the correct client/app IDs.
+- For Facebook, set your real `app_id` and `app_secret` in the backend.
+
+---
+
+Would you like a sample React component for one of these flows, or help with provider setup?
